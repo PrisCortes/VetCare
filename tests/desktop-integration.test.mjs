@@ -18,7 +18,10 @@ test('T38: Electron integra web local o central sin exponer secretos de backend'
   assert.match(main, /isApplicationPage/);
   assert.match(manifest, /dist\/\*\*\/\*/);
   assert.match(manifest, /npm run build && electron-builder/);
+  assert.match(page, /href="styles\.css"/); assert.match(page, /src="main\.js"/);
+  assert.doesNotMatch(page, /(?:href|src)="\/(?:styles|main\.js|qrcode\.min\.js)/);
   assert.match(main, /shell\.openExternal/); assert.match(main, /isPublicConsultationDocument/);
+  assert.match(await readFile(new URL('../desktop/offline-domain.cjs', import.meta.url), 'utf8'), /includes\('\.asar'\)\?'dist':'web'/);
   assert.match(preload, /vetcare:auth/); assert.match(preload, /vetcare:offline/); assert.match(page, /INTEGRACIÓN · T38/);
   assert.match(authClient, /carnet:\['GET','\/carnet'\]/);
   assert.deepEqual(applicationRuntime({ VETCARE_APP_URL: 'https://vetcare.example/' }), { source: 'https://vetcare.example',centralOrigin:'https://vetcare.example', mode: 'central' });

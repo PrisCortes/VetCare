@@ -6,7 +6,7 @@ function fail(message,status=422){const error=new Error(message);error.status=st
 function text(value,max,required=false){value??='';if(typeof value!=='string'||!value.isWellFormed()||[...value].length>max||/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(value)||(required&&!value.trim()))fail('Revisa los campos obligatorios y su longitud.');return value.trim();}
 async function offlineAction(store,user,action,input={}, {nowMs=Date.now()}={}){
  if(!user||!/^[a-f0-9]{32}$/.test(user.id)||!['administrador','veterinario'].includes(user.role))fail('Acceso clínico local no autorizado.',403);
- const {validateAttention,validCalendarDate,todayMexico}=await import(pathToFileURL(join(__dirname,'..','web','attention-validation.js')).href);
+ const validationFile=join(__dirname,'..',__dirname.includes('.asar')?'dist':'web','attention-validation.js');const {validateAttention,validCalendarDate,todayMexico}=await import(pathToFileURL(validationFile).href);
  const all=kind=>store.all(kind),get=(kind,id)=>store.get(kind,id),now=Math.floor(nowMs/1000),today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(nowMs));
  const namedPatient=p=>({...p,ownerName:get('owners',p.ownerId)?.name||''});
  const carnetPatient=p=>{const owner=get('owners',p.ownerId);return {...p,ownerName:owner?.name||'',ownerAddress:owner?.address||'',ownerLocality:owner?.locality||''};};
