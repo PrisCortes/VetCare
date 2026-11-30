@@ -51,7 +51,7 @@ Registra los UUID que muestra la interfaz solo dentro de la evidencia privada de
 | --- | --- | --- | --- | --- |
 | T30-ON-01 | Con conexión | Iniciar sesión web, crear propietario, paciente y consulta ficticios | Cada guardado confirma MariaDB; expediente muestra la consulta | Pendiente |
 | T30-ON-02 | Con conexión | Guardar vacuna y desparasitación; abrir expediente y carnet | Eventos del mismo paciente, versiones y próximas fechas visibles | Pendiente |
-| T30-OFF-01 | Preparación | En Electron conectado, preparar la cuenta con una clave local distinta | Perfil local protegido y autorización de hasta 72 h; sin exponer la clave | Pendiente |
+| T30-OFF-01 | Preparación | En Electron conectado, preparar la cuenta con una clave local distinta | Perfil local protegido y autorización de hasta 24 h; sin exponer la clave | Pendiente |
 | T30-OFF-02 | Sin conexión | Cerrar sesión, cortar red, desbloquear el perfil y crear propietario, paciente y consulta ficticios | Aviso local, contador de tres pendientes y ninguna afirmación de guardado en MariaDB | Pendiente |
 | T30-OFF-03 | Sin conexión | Cerrar y reabrir Electron sin red; desbloquear el mismo perfil | Registros y contador local se conservan; otra cuenta no los ve | Pendiente |
 | T30-REC-01 | Reconexión, reservado | Restaurar red e iniciar sesión con la misma cuenta | Preparado para que T31 observe el intercambio; no registrar un éxito de sincronización dentro de T30 | No ejecutar en T30 |

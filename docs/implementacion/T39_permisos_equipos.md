@@ -21,7 +21,7 @@ La revisión detectó que restaurar una consulta offline no exigía desbloqueo r
 | Veterinario: acciones clínicas | Aprobado automatizado | `clinical.read` y `clinical.write`; rechazo de `users.manage`: `tests/auth.test.mjs` |
 | Petición anónima, CSRF y origen externo | Aprobado automatizado | Contratos PHP y rutas protegidas: `tests/auth.test.mjs`, `tests/environment.test.mjs` |
 | Cuenta A/B en el mismo Windows | Aprobado automatizado | Almacén cifrado por cuenta, permisos vigentes y pendientes aislados: `tests/offline.test.mjs` |
-| Sesión offline, reloj y expiración | Aprobado automatizado | Bloqueo por inactividad, 72 horas y retroceso de reloj: `tests/offline.test.mjs` |
+| Sesión offline, reloj y expiración | Aprobado automatizado | Bloqueo por inactividad, 24 horas y retroceso de reloj: `tests/offline.test.mjs` |
 | Restauración sensible | Aprobado automatizado | Copia verificada, cuenta coincidente, confirmación y desbloqueo menor a cinco minutos: `tests/offline.test.mjs` |
 | Electron seguro | Aprobado automatizado | Context isolation, sandbox, puente limitado y secretos filtrados: `tests/desktop-integration.test.mjs` |
 | Windows/Electron | Pendiente de recorrido manual | Ejecutar los flujos indicados abajo en el equipo de prueba |

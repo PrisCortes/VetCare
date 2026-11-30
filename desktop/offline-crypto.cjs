@@ -6,7 +6,7 @@ function verifyPassword(password,verifier){if(typeof password!=='string'||Buffer
 function verifyLease(lease,publicKey,{issuer,deviceId,now=Date.now()/1000}){
  if(!lease||typeof lease.payload!=='string'||lease.payload.length>8192||typeof lease.signature!=='string'||!verify('RSA-SHA256',Buffer.from(lease.payload),publicKey,Buffer.from(lease.signature,'base64url')))throw new Error('Autorización local no válida.');
  const claim=JSON.parse(Buffer.from(lease.payload,'base64url').toString('utf8'));
- if(claim.schema!==1||claim.issuer!==issuer||claim.deviceId!==deviceId||!claim.user?.active||!/^[a-f0-9]{32}$/.test(claim.user.id)||!['administrador','veterinario'].includes(claim.user.role)||!Number.isInteger(claim.issuedAt)||!Number.isInteger(claim.expiresAt)||claim.expiresAt-claim.issuedAt>72*3600||claim.expiresAt<=claim.issuedAt||claim.issuedAt>now+120||claim.expiresAt<=now||!['clinical.read','clinical.write'].every(permission=>claim.permissions?.includes(permission)))throw new Error('El acceso local venció o no corresponde a este equipo. Renueva con conexión.');
+ if(claim.schema!==1||claim.issuer!==issuer||claim.deviceId!==deviceId||!claim.user?.active||!/^[a-f0-9]{32}$/.test(claim.user.id)||!['administrador','veterinario'].includes(claim.user.role)||!Number.isInteger(claim.issuedAt)||!Number.isInteger(claim.expiresAt)||claim.expiresAt-claim.issuedAt>24*3600||claim.expiresAt<=claim.issuedAt||claim.issuedAt>now+120||claim.expiresAt<=now||!['clinical.read','clinical.write'].every(permission=>claim.permissions?.includes(permission)))throw new Error('El acceso local venció o no corresponde a este equipo. Renueva con conexión.');
  return claim;
 }
 module.exports={encrypt,decrypt,passwordVerifier,verifyPassword,verifyLease};

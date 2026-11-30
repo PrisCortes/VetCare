@@ -45,7 +45,7 @@ export function mountAttention(panel,patient,{onDirty=()=>{},renderFields,initia
   const input={...Object.fromEntries(new FormData(form)),kind,patientId:patient.id,patientVersion:patient.version,...(editing?{id:editing.id,version:editing.version}:{})};
   const validation=validateAttention(input,{birthDate:editing?.ageSnapshot?.birthDate??patient.birthDate});errors(validation.errors);if(!validation.valid){notice.textContent='Corrige los campos indicados.';return;}
   const serialized=JSON.stringify(input);if(pending&&pending.serialized!==serialized){notice.textContent='Reintenta los mismos datos del envío sin confirmar, o revisa los registros antes de crear otra consulta.';return;}
-  if(save){if(kind==='seguimiento'||(isOffline()&&kind!=='consulta'))return;pending??={serialized,operationId:crypto.randomUUID()};}
+  if(save){if(kind==='seguimiento')return;pending??={serialized,operationId:crypto.randomUUID()};}
   const submittedRevision=revision;busy=true;form.querySelectorAll('input,textarea,button').forEach(control=>control.disabled=true);notice.textContent=save?'Guardando consulta…':'Validando…';
   try{
    const action=save?(kind==='consulta'?(editing?'updateConsultation':'createConsultation'):(editing?'updateSanitaryEvent':'createSanitaryEvent')):'validateAttention';const result=await request(action,save?{...input,operationId:pending.operationId}:input);if(!panel.isConnected)return;

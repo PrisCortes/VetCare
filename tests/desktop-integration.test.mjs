@@ -15,11 +15,13 @@ test('T38: Electron integra web local o central sin exponer secretos de backend'
   ]);
   assert.match(main, /contextIsolation: true/); assert.match(main, /sandbox: true/); assert.doesNotMatch(preload, /require\(['"]node:/);
   assert.match(main, /desktop-production\.json/);
-  assert.match(manifest, /web\/attention-validation\.js/);
+  assert.match(main, /isApplicationPage/);
+  assert.match(manifest, /dist\/\*\*\/\*/);
+  assert.match(manifest, /npm run build && electron-builder/);
   assert.match(main, /shell\.openExternal/); assert.match(main, /isPublicConsultationDocument/);
   assert.match(preload, /vetcare:auth/); assert.match(preload, /vetcare:offline/); assert.match(page, /INTEGRACIÓN · T38/);
   assert.match(authClient, /carnet:\['GET','\/carnet'\]/);
-  assert.deepEqual(applicationRuntime({ VETCARE_APP_URL: 'https://vetcare.example/' }), { source: 'https://vetcare.example', mode: 'central' });
+  assert.deepEqual(applicationRuntime({ VETCARE_APP_URL: 'https://vetcare.example/' }), { source: 'https://vetcare.example',centralOrigin:'https://vetcare.example', mode: 'central' });
   assert.deepEqual(desktopEnvironment({ DB_HOST: 'secret', DB_PASSWORD: 'secret', OFFLINE_PRIVATE_KEY: 'key', OFFLINE_PRIVATE_KEY_BASE64: 'key-base64', VETCARE_APP_URL: 'https://vetcare.example/' }), { VETCARE_APP_URL: 'https://vetcare.example/' });
 });
 

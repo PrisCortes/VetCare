@@ -8,6 +8,11 @@ function initialDirectory(){const hash=globalThis.location?.hash??'';return hash
 export const authenticatedUser=()=>currentUser;
 export const isOffline=()=>!!currentUser?.offline;
 export const storageLabel=()=>isOffline()?'este equipo · pendiente de sincronización':'VetCare';
+export function userFacingRequestError(error,fallback='No se pudo actualizar la información.'){
+  const message=error instanceof Error?error.message:'';
+  if(error instanceof TypeError||/^(load failed|failed to fetch|networkerror)/i.test(message))return fallback;
+  return message||'No se pudo completar la solicitud.';
+}
 export const invalidateDirectoryCache=()=>clearDirectories();
 const actions = { login:['POST','/auth/login'], session:['GET','/auth/session'], logout:['POST','/auth/logout'], users:['GET','/admin/users'], createUser:['POST','/admin/users'], updateUser:['PATCH','/admin/users'], owners:['GET','/owners'],createOwner:['POST','/owners'],updateOwner:['PATCH','/owners'] };
 Object.assign(actions,{patients:['GET','/patients'],createPatient:['POST','/patients'],updatePatient:['PATCH','/patients'],validateAttention:['POST','/attention/validate']});

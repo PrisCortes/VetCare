@@ -1,4 +1,4 @@
-import {request,isOffline,storageLabel} from './auth.js';
+import {request,isOffline,storageLabel,userFacingRequestError} from './auth.js';
 import {escapeHtml as e} from './view-state.js';
 import {consultationPreview,sanitaryPreview} from './attention-controller.js';
 export function historicalAge(snapshot){
@@ -6,6 +6,7 @@ export function historicalAge(snapshot){
  if(snapshot?.ageValue!==null&&snapshot?.ageValue!==undefined)return `Edad estimada registrada: ${snapshot.ageValue} ${{dias:'días',meses:'meses',anios:'años'}[snapshot.ageUnit]||''} · Referencia ${snapshot.ageReference}`;
  return 'Edad desconocida al registrar esta atención';
 }
+export const historyLoadError=error=>userFacingRequestError(error,'Sin conexión: la consulta en el celular requiere internet.');
 export function historyCard(record){return `<article class="panel history-card"><div class="panel-heading"><h2>${e(record.date)} · ${e(record.reason)}</h2><span class="badge neutral">Versión ${record.version}</span></div>${consultationPreview(record)}<p>${e(historicalAge(record.ageSnapshot))}</p><p>Registró: ${e(record.createdByName)} · Última corrección: ${e(record.updatedByName)}</p><div class="form-actions"><button class="button secondary" type="button" data-history-versions="${e(record.id)}">Ver versiones</button><button class="button secondary" type="button" data-history-correct="${e(record.id)}">Corregir consulta</button>${isOffline()?'':`<button class="button secondary" type="button" data-history-document="${e(record.id)}">Generar QR</button>`}</div></article>`;}
 export function sanitaryHistoryCard(record){const label=record.kind==='vacuna'?'Vacunación':'Desparasitación';return `<article class="panel history-card sanitary-history-card"><div class="panel-heading"><h2>${e(record.date)} · ${label}</h2><span class="badge neutral">Versión ${record.version}</span></div>${sanitaryPreview(record)}<p>Registró: ${e(record.createdByName)} · Última corrección: ${e(record.updatedByName)}</p></article>`;}
 export function historyPage(patient){
@@ -33,7 +34,7 @@ export function initializeHistory(panel,initialPatient,{onNew=()=>{},onCorrect=(
    const sanitary=result.sanitaryEvents??[];find('history-sanitary-records').innerHTML=sanitary.length?sanitary.map(sanitaryHistoryCard).join(''):'<section class="panel empty"><p>Sin vacunas ni desparasitaciones registradas.</p></section>';find('history-sanitary-notice').textContent=result.hasMoreSanitaryEvents?'Se muestran los 50 eventos sanitarios más recientes. Abre el carnet para consultar la lista completa disponible.':'Vacunas y desparasitaciones registradas para este paciente.';
    const upcoming=sanitary.filter(event=>event.nextDate&&event.nextDate>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.nextDate.localeCompare(b.nextDate))[0];find('history-next-event').textContent=upcoming?`${upcoming.kind==='vacuna'?'Vacunación':'Desparasitación'}: ${upcoming.product} · ${upcoming.nextDate}`:'Sin eventos sanitarios programados.';
    find('history-page').textContent='Página '+stack.length;find('history-prev').disabled=stack.length<=1;find('history-next').disabled=!nextCursor;find('history-new').disabled=!patient.active;find('history-notice').textContent='Expediente actualizado.';
-  }catch(error){if(panel.isConnected&&run===sequence){find('history-notice').textContent=error.message+' No se pudo actualizar el expediente.';find('history-summary').textContent='';find('history-weight').textContent='';find('history-sanitary-summary').textContent='';find('history-sanitary-records').replaceChildren();}}
+  }catch(error){if(panel.isConnected&&run===sequence){find('history-notice').textContent=historyLoadError(error);find('history-summary').textContent='';find('history-weight').textContent='';find('history-sanitary-summary').textContent='';find('history-sanitary-records').replaceChildren();}}
  }
  async function versions(id,append=false){
   const run=++versionSequence;versionId=id;const box=find('history-versions');box.hidden=false;if(!append){before=null;find('history-version-rows').replaceChildren();}find('history-versions-notice').textContent='Cargando versiones…';find('history-more-versions').hidden=true;

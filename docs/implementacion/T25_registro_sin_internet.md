@@ -38,7 +38,7 @@ Los comandos web y escritorio deben usar el mismo origen configurado al preparar
 
 ## Autorización y claves
 
-POST /api/v1/offline/bootstrap exige sesión central, permisos clínicos, autenticación reciente, origen y CSRF. Emite un permiso RSA-SHA256 con usuario, dispositivo, origen, permisos clínicos, emisión y vencimiento máximo de 72 horas. La clave pública local está fijada en configuración; no se descarga y confía automáticamente en una clave enviada por el servidor. La firma se verifica antes de desbloquear y en cada acción local.
+POST /api/v1/offline/bootstrap exige sesión central, permisos clínicos, autenticación reciente, origen y CSRF. Emite un permiso RSA-SHA256 con usuario, dispositivo, origen, permisos clínicos, emisión y vencimiento máximo de 24 horas. La clave pública local está fijada en configuración; no se descarga y confía automáticamente en una clave enviada por el servidor. La firma se verifica antes de desbloquear y en cada acción local.
 
 El permiso no concede administración, acceso central ni una renovación ilimitada. Una revocación central no puede conocerse sin red: el acceso previamente autorizado permanece limitado por su vigencia. El envío futuro deberá revalidar cuenta, permisos y dispositivo; el permiso offline nunca sustituye autenticación central para sincronizar.
 

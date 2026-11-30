@@ -84,7 +84,7 @@ El objetivo es permitir reiniciar y trabajar en Windows sin red sin replicar la 
 | --- | --- |
 | Habilitación | Iniciar sesión en línea, autorizar el dispositivo y habilitar explícitamente acceso sin conexión para esa cuenta |
 | Permiso offline | Documento firmado por el servidor con usuario, dispositivo, permisos clínicos, versión de política, emisión y expiración |
-| Duración máxima | 72 horas desde la emisión/renovación confirmada; configurable en revisión de diseño |
+| Duración máxima | 24 horas desde la emisión/renovación confirmada; configurable en revisión de diseño |
 | Verificación local | Firma mediante clave pública incorporada al cliente y enlace con cuenta/dispositivo; sin clave privada de firma en el instalador |
 | Desbloqueo tras reinicio o inactividad | Clave local elegida al habilitar offline; verificador con sal y derivación resistente a fuerza bruta, separado del hash central |
 | Bloqueo de pantalla | 15 minutos sin interacción; volver a desbloquear sin exigir red mientras la autorización siga vigente |

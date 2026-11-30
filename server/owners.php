@@ -50,7 +50,7 @@ function listOwners(PDO $db,array $actor,array $query): array {
     return ['owners'=>array_map('VetCare\\publicOwner',array_slice($rows,0,50)),'page'=>(int)$page,'hasMore'=>$more];
 }
 /** El llamador abre transacción y revalida la sesión antes de mutar. */
-function saveOwner(PDO $db,array $actor,array $data,bool $create,?string $offlineId=null,bool $reconcile=false): array {
+function saveOwner(PDO $db,array $actor,array $data,bool $create,?string $offlineId=null,bool $reconcile=false,string $conflictPolicy='server_commit_order_lww_v1'): array {
     requirePermission($actor,'clinical.write');
     $operation=requireUuid($data['operationId']??null);$fields=ownerFields($data);
     // Las altas locales se sincronizan primero; el acceso del propietario se completa ya en línea.
@@ -86,7 +86,7 @@ function saveOwner(PDO $db,array $actor,array $data,bool $create,?string $offlin
     }
     $result=['id'=>$id,...$fields,'active'=>$active,'version'=>$version,'updatedAt'=>$now,'portalAccess'=>$account!==null,'portalUsername'=>$account['portal_username']??null];$encoded=json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
     $db->prepare('INSERT INTO vc_owner_versions(owner_id,version,actor_id,snapshot,created_at) VALUES(?,?,?,?,?)')->execute([$id,$version,$actor['id'],$encoded,$now]);
-    if($conflict)$result['conflict']=recordSyncConflict($db,'owner',$id,$operation,$actor,$conflict['base'],$conflict['displaced'],$version,$displaced,$result);
+    if($conflict)$result['conflict']=recordSyncConflict($db,'owner',$id,$operation,$actor,$conflict['base'],$conflict['displaced'],$version,$displaced,$result,$conflictPolicy);
     $db->prepare('INSERT INTO vc_owner_operations(operation_id,actor_id,payload_hash,result,created_at) VALUES(?,?,?,?,?)')->execute([$operation,$actor['id'],$fingerprint,$encoded,$now]);
     audit($db,$actor['id'],$create?'owner_created':'owner_updated');return $result;
 }

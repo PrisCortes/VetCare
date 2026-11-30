@@ -13,9 +13,13 @@ function packagedConfiguration() {
 }
 app.whenReady().then(async () => {
   let runtime;
-  try { runtime = applicationRuntime(packagedApplicationEnvironment(process.env, packagedConfiguration())); } catch (error) { console.error(error.message); app.quit(); return; }
-  const source = runtime.source;
-  const origin = new URL(source).origin;
+  try {
+    const environment=packagedApplicationEnvironment(process.env, packagedConfiguration());
+    if(app.isPackaged)environment.VETCARE_LOCAL_APP_PATH=path.join(app.getAppPath(),'dist','index.html');
+    runtime = applicationRuntime(environment);
+  } catch (error) { console.error(error.message); app.quit(); return; }
+  const source = runtime.source,centralOrigin=runtime.centralOrigin,sourceUrl=new URL(runtime.source);
+  const isApplicationPage=candidate=>{try{const url=new URL(candidate);return url.protocol===sourceUrl.protocol&&url.origin===sourceUrl.origin&&url.pathname===sourceUrl.pathname&&url.search===sourceUrl.search;}catch{return false;}};
   try { storage = openLocalStore(path.join(app.getPath('userData'), 'storage', 'development', 'preauth-probe')); }
   catch (error) { console.error('No se pudo inicializar SQLite:', error.message); dialog.showErrorBox('VetCare · Almacenamiento', 'No se pudo abrir el almacenamiento local. No se borrará ni reemplazará la base existente. Revisa la terminal.'); app.quit(); return; }
   window = new BrowserWindow({ width: 1280, height: 850, minWidth: 900, minHeight: 650, backgroundColor: '#f7f5ed', show: false, webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true } });
@@ -23,20 +27,20 @@ app.whenReady().then(async () => {
   const isPublicConsultationDocument = candidate => {
     try {
       const url = new URL(candidate);
-      return url.origin === origin && /^\/api\/v1\/public\/consultations\/[a-f0-9]{64}\.pdf$/.test(url.pathname);
+      return url.origin === centralOrigin && /^\/api\/v1\/public\/consultations\/[a-f0-9]{64}\.pdf$/.test(url.pathname);
     } catch { return false; }
   };
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (isPublicConsultationDocument(url)) void shell.openExternal(url);
     return { action: 'deny' };
   });
-  window.webContents.on('will-navigate', (event, url) => { if (new URL(url).origin !== origin) event.preventDefault(); });
+  window.webContents.on('will-navigate', (event, url) => { if (!isApplicationPage(url)) event.preventDefault(); });
   window.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   const authorize = event => {
-    if (event.sender !== window.webContents || !event.senderFrame || event.senderFrame !== window.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Origen no permitido.');
+    if (event.sender !== window.webContents || !event.senderFrame || event.senderFrame !== window.webContents.mainFrame || !isApplicationPage(event.senderFrame.url)) throw new Error('Origen no permitido.');
   };
-  const authentication = createAuthClient(origin);
-  offline=createOfflineController({directory:path.join(app.getPath('userData'),'offline-v1'),origin,remote:authentication,safeStorage});
+  const authentication = createAuthClient(centralOrigin);
+  offline=createOfflineController({directory:path.join(app.getPath('userData'),'offline-v1'),origin:centralOrigin,remote:authentication,safeStorage});
   let work=Promise.resolve();const serial=fn=>{const result=work.then(fn);work=result.catch(()=>{});return result;};
   ipcMain.handle('vetcare:auth', (event, action, data) => { authorize(event); return serial(()=>offline.route(action, data)); });
   ipcMain.handle('vetcare:offline', (event, action, data) => { authorize(event); return serial(()=>offline.command(action,data)); });

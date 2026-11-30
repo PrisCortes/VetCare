@@ -29,7 +29,7 @@ function createConsultationDocument(PDO $db,array $actor,array $input):array{
  audit($db,$actor['id'],'consultation_document_created',$consultation);return ['url'=>consultationDocumentUrl($token),'consultationId'=>$consultation,'version'=>$version];
 }
 /** Transacción y bloqueo de operationId pertenecen al llamador. */
-function saveConsultation(PDO $db,array $actor,array $input,bool $create,?string $offlineId=null,bool $reconcile=false):array{
+function saveConsultation(PDO $db,array $actor,array $input,bool $create,?string $offlineId=null,bool $reconcile=false,string $conflictPolicy='server_commit_order_lww_v1'):array{
  requirePermission($actor,'clinical.write');$identity=consultationIdentity($input,$create);
  $operation=$identity['operationId'];$patientId=$identity['patientId'];
  $payload=['offlineId'=>$offlineId];foreach(['kind','patientId','patientVersion','id','version','date','reason','treatment','notes','weight','temperature','heartRate','respiratoryRate','bloodPressure']as$key)$payload[$key]=$input[$key]??null;
@@ -60,7 +60,7 @@ function saveConsultation(PDO $db,array $actor,array $input,bool $create,?string
  $result=['id'=>$id,'patientId'=>$patientId,...$data,'ageSnapshot'=>$age,'version'=>$version,'createdBy'=>$old['created_by']??$actor['id'],'updatedBy'=>$actor['id'],'createdAt'=>$old?(int)$old['created_at']:$now,'updatedAt'=>$now];
  $json=json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
  $db->prepare('INSERT INTO vc_consultation_versions(consultation_id,version,actor_id,snapshot,created_at) VALUES(?,?,?,?,?)')->execute([$id,$version,$actor['id'],$json,$now]);
- if($conflict)$result['conflict']=recordSyncConflict($db,'consultation',$id,$operation,$actor,$conflict['base'],$conflict['displaced'],$version,$displaced,$result);
+ if($conflict)$result['conflict']=recordSyncConflict($db,'consultation',$id,$operation,$actor,$conflict['base'],$conflict['displaced'],$version,$displaced,$result,$conflictPolicy);
  $response=['saved'=>true,'consultation'=>$result];
  $db->prepare('INSERT INTO vc_consultation_operations(operation_id,actor_id,payload_hash,result,created_at) VALUES(?,?,?,?,?)')->execute([$operation,$actor['id'],$hash,json_encode($response,JSON_THROW_ON_ERROR),$now]);
  audit($db,$actor['id'],$create?'consultation_created':'consultation_corrected');return $response;

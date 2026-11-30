@@ -14,16 +14,16 @@ function createOfflineController({directory,origin,remote,safeStorage,trustedPub
  const delay=attempts=>Math.min(300000,1000*(2**Math.min(8,attempts)));
  const synchronize=async(user,timeoutMs=25000)=>{
   let store;try{const local=await getVault();store=local.openForSync(user.id);}catch(error){return {attempted:0,applied:0,retry:0,blocked:0,skipped:true,message:error.message};}
-  let attempted=0,applied=0,retry=0,blocked=0;
+  let attempted=0,applied=0,superseded=0,retry=0,blocked=0;
   try{for(let index=0;index<25;index++){
    const available=store.nextPending(Date.now());if(!available)break;const pending=store.beginPending(available.operationId,Date.now());attempted++;
    const response=await remote('syncPush',{operations:[pending.operation]},{timeoutMs});
    if(response.status!==200){store.retryPending(pending.operationId,'No se confirmó el envío al servidor.',Date.now()+delay(pending.attempts));retry++;break;}
    const outcome=response.data?.results?.find(item=>item?.operationId===pending.operationId);
-   if(outcome?.status==='applied'){store.confirmPending(pending.operationId,outcome.entity);applied++;continue;}
+   if(outcome?.status==='applied'||outcome?.status==='superseded'){store.confirmPending(pending.operationId,outcome.entity);if(outcome.status==='applied')applied++;else superseded++;continue;}
    if(outcome?.status==='retry'){store.retryPending(pending.operationId,outcome.message||'El servidor pidió reintentar.',Date.now()+delay(pending.attempts));retry++;break;}
    store.blockPending(pending.operationId,outcome?.message||'El servidor rechazó la operación.');blocked++;break;
-  }return {attempted,applied,retry,blocked,queue:store.pendingSummary()};}finally{store.close();}
+  }return {attempted,applied,superseded,retry,blocked,queue:store.pendingSummary()};}finally{store.close();}
  };
  const errorResponse=(error,status=422)=>({status:error.status??status,data:{error:{code:'OFFLINE_ERROR',message:error.message},fields:error.fields??{}}});
  return {

@@ -122,7 +122,7 @@ Las fechas están en formato día/mes de 2026. Los nombres son resúmenes de las
 | T49 | Preparar manual y evidencias | DA | 18/11 | 24/11 | P2 | Manual coherente con versión final y evidencias organizadas |
 | T50 | Instalar versión final | OD | 24/11 | 25/11 | P0 | Despliegue y distribución Windows verificados |
 | T51 | Explicar uso y verificar aceptación | BG | 25/11 | 26/11 | P2 | Capacitación o demostración y resultados identificados |
-| T52 | Entregar y obtener aceptación, H7 | DA | 27/11 | 27/11 | P0 | Entrega, versión y aceptación o pendientes registrados |
+| T52 | Entregar y obtener aceptación, H7 | DA | 29/11 | 29/11 | P0 | Entrega, versión y aceptación o pendientes registrados |
 
 DA: Diego Alonso Coronel Vargas. PC: Priscila Cortés Ramírez. OD: Oscar Aarón Delgadillo Fernández. BG: Brandon García Ordaz. La modalidad escolar no autoriza a inventar firmas ni participación clínica.
 
@@ -172,7 +172,7 @@ No se deriva una ruta crítica solo por ordenar las tareas. Si durante implement
 | H4 / T29 | 22/10 | Carnet e historial integrados y acceso web revisado |
 | H5 / T42 | 09/11 | Núcleo obligatorio conforme, staging M05b y restauración verificada antes de congelar |
 | H6 / T48 | 23/11 | Casos, regresión, trazabilidad y cero bloqueantes |
-| H7 / T52 | 27/11 | Versión final, manual, despliegue y aceptación con sus límites documentados |
+| H7 / T52 | 29/11 | Versión final, manual, despliegue y aceptación con sus límites documentados |
 
 R1/R3/R11 justifican atender primero fallos de integridad, recuperación y acceso, incluso con baja probabilidad estimada. R2/R12 exigen guiones utilizables y participantes confirmados. R4/R7 requieren registrar bloqueos y decisiones. R6/R9 se verifican mediante criterio individual menor a 30 s y uso consistente del cronograma vigente. Las respuestas escritas no cierran riesgos ni prueban su eficacia.
 

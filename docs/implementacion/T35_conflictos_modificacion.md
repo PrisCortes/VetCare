@@ -4,25 +4,25 @@
 | --- | --- |
 | Responsable del cronograma | Priscila Cortés Ramírez (PC) |
 | Fechas previstas | 26 de octubre al 3 de noviembre de 2026 |
-| Implementación | 21 de noviembre de 2026 |
-| Estado | Política LWW central, conservación de ambas ramas y prueba automatizada; falta la prueba real en MariaDB del entorno central |
+| Implementación | 29 de noviembre de 2026 |
+| Estado | Política por edición más reciente, conservación de ambas ramas y prueba automatizada; falta la prueba real en MariaDB del entorno central |
 
 ## Resultado
 
-T35 resuelve únicamente conflictos de actualizaciones offline de propietarios, pacientes y consultas. Una actualización conectada con una versión antigua sigue devolviendo conflicto: no sustituye un formulario que otra persona está editando en pantalla.
+T35 resuelve conflictos de actualizaciones offline de propietarios, pacientes, consultas, vacunas y desparasitaciones. Una actualización conectada con una versión antigua sigue devolviendo conflicto: no sustituye un formulario que otra persona está editando en pantalla.
 
-Al llegar una operación offline cuya `baseVersion` ya no es la visible, el servidor bloquea la entidad, conserva la versión visible desplazada y aplica la candidata como la nueva versión visible. La política se denomina `server_commit_order_lww_v1`:
+Al llegar una operación offline cuya `baseVersion` ya no es la visible, el servidor valida el formato de la hora `createdAt` de la operación y la compara con la última modificación central. La política se denomina `client_created_at_lww_v1`:
 
 1. La revisión base detecta que existió concurrencia.
-2. El bloqueo de fila fija un único orden de confirmación central.
-3. La última operación que confirma en ese orden es la visible (LWW); no se toma la hora del dispositivo, la fecha clínica ni un UUID como criterio.
+2. Si la modificación local es anterior a la central, se conserva la versión central y el pendiente se marca como sustituido, sin volver a enviarlo.
+3. Si es más reciente, el bloqueo de fila aplica la candidata como nueva versión visible. Un empate de segundo conserva el comportamiento determinista del servidor.
 4. Las dos cargas completas y las versiones base, desplazada y ganadora quedan en `vc_sync_conflicts` y en las tablas de versiones existentes.
 
 Esto impide que la cola quede bloqueada indefinidamente y, a la vez, evita borrar el contenido que dejó de ser visible. La resolución manual y la vista clínica de conflictos corresponden a una fase posterior: el registro persistente ya permite construirlas sin perder evidencia.
 
 ## Esquema y seguridad de despliegue
 
-`database/mariadb/006_conflicts.sql` crea la tabla central de conflictos. `npm run db:migrate` incorpora la migración sin modificar las cinco anteriores.
+`database/mariadb/006_conflicts.sql` crea la tabla central de conflictos y `012_sync_conflicts_sanitary.sql` incorpora los eventos sanitarios. `npm run db:migrate` aplica únicamente las migraciones pendientes.
 
 La distribución de Electron ya no usa PHP local ni variables `DB_*`: `npm run desktop:central` exige `VETCARE_APP_URL` con el origen HTTPS publicado. El proceso de Electron elimina `DB_*` y `OFFLINE_PRIVATE_KEY` de su entorno. Solo el entorno secreto del servicio central contiene la conexión MariaDB y la clave de firma offline. `npm run dev:desktop` conserva el servidor local exclusivamente para desarrollo.
 
@@ -41,12 +41,12 @@ npm run check
 npm run build
 ```
 
-`db:migrate` solo crea estructuras de aplicación que falten; no borra expedientes. Confirma que muestra `Migración preparada: 006_conflicts`. La prueba `test:sync:database` usa tablas temporales, crea dos actualizaciones desde la versión 1 y comprueba que:
+`db:migrate` solo crea estructuras de aplicación que falten; no borra expedientes. Confirma que muestra `Migración preparada: 012_sync_conflicts_sanitary`. La prueba `test:sync:database` usa tablas temporales, crea dos actualizaciones desde la versión 1 y comprueba que:
 
-- la versión visible termina en 3;
-- `vc_sync_conflicts` contiene la base 1, la desplazada 2 y la ganadora 3;
-- las dos cargas conservan sus textos completos;
-- reintentar la misma operación no duplica la entidad ni el conflicto.
+- una edición anterior queda sustituida y no sobreescribe la central;
+- una edición más reciente deja la versión visible en 3;
+- `vc_sync_conflicts` conserva las dos cargas y las versiones base, desplazada y ganadora;
+- vacunas y desparasitaciones se aceptan en la misma cola durable.
 
 Para comprobar la ruta distribuida, primero publica el mismo origen HTTPS que sirve la web y la API; después, en un equipo que no tenga `.env` con secretos:
 

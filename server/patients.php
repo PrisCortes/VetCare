@@ -41,7 +41,7 @@ function listPatients(PDO $db,array $actor,array $query):array {
     $q=$db->prepare('SELECT p.*,o.name AS owner_name FROM vc_patients p JOIN vc_owners o ON o.id=p.owner_id'.$filter.' ORDER BY p.name,p.id LIMIT 51 OFFSET '.$offset);$q->execute($args);$rows=$q->fetchAll();
     return ['patients'=>array_map('VetCare\\publicPatient',array_slice($rows,0,50)),'page'=>(int)$page,'hasMore'=>count($rows)>50];
 }
-function savePatient(PDO $db,array $actor,array $data,bool $create,?string $offlineId=null,bool $reconcile=false):array {
+function savePatient(PDO $db,array $actor,array $data,bool $create,?string $offlineId=null,bool $reconcile=false,string $conflictPolicy='server_commit_order_lww_v1'):array {
     requirePermission($actor,'clinical.write');$operation=requireUuid($data['operationId']??null);$fields=patientFields($data);
     $id=$create?($offlineId===null?null:requireUuid($offlineId)):requireUuid($data['id']??null);$active=$data['active']??true;$version=$data['version']??null;
     if(!is_bool($active)||(!$create&&(!is_int($version)||$version<1)))failAccess(422,'INVALID_PATIENT');
@@ -61,7 +61,7 @@ function savePatient(PDO $db,array $actor,array $data,bool $create,?string $offl
     else{$version++;$db->prepare('UPDATE vc_patients SET owner_id=?,name=?,species=?,breed=?,birth_date=?,age_value=?,age_unit=?,age_reference=?,active=?,version=?,updated_by=?,updated_at=? WHERE id=?')->execute([...array_values($fields),(int)$active,$version,$actor['id'],$now,$id]);}
     $result=['id'=>$id,...$fields,'ownerName'=>$owner['name'],'active'=>$active,'version'=>$version,'updatedAt'=>$now];$json=json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
     $db->prepare('INSERT INTO vc_patient_versions(patient_id,version,actor_id,snapshot,created_at) VALUES(?,?,?,?,?)')->execute([$id,$version,$actor['id'],$json,$now]);
-    if($conflict)$result['conflict']=recordSyncConflict($db,'patient',$id,$operation,$actor,$conflict['base'],$conflict['displaced'],$version,$displaced,$result);
+    if($conflict)$result['conflict']=recordSyncConflict($db,'patient',$id,$operation,$actor,$conflict['base'],$conflict['displaced'],$version,$displaced,$result,$conflictPolicy);
     $db->prepare('INSERT INTO vc_patient_operations(operation_id,actor_id,payload_hash,result,created_at) VALUES(?,?,?,?,?)')->execute([$operation,$actor['id'],$fingerprint,$json,$now]);
     audit($db,$actor['id'],$create?'patient_created':'patient_updated');return $result;
 }

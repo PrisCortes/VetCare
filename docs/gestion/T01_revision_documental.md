@@ -83,9 +83,9 @@ Todas las fechas corresponden a 2026.
 | Sesión de campo 1 | 10 al 13 de noviembre | T44 |
 | Sesión de campo 2 | 16 al 20 de noviembre | T46 |
 | H6 — Cierre de pruebas | 23 de noviembre | T48 |
-| H7 — Entrega final | 27 de noviembre | T52 |
+| H7 — Entrega final | 29 de noviembre | T52 |
 
-Se usa el 27 de noviembre como fecha final vigente frente al 29 de noviembre histórico del charter. Después de H5, los entregables de esa etapa se limitan a correcciones salvo excepción acordada.
+Se usa el 29 de noviembre como fecha final vigente, conforme a la fecha de entrega indicada. Después de H5, los entregables de esa etapa se limitan a correcciones salvo excepción acordada.
 
 El usuario aceptó mantener H3 para persistencia offline y completar snapshots en T36 (20 al 29 de octubre), verificándolos antes de H5. H3 no se presentará como evidencia de snapshots completos.
 

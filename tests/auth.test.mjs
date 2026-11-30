@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { root, phpCommand } from '../scripts/environment.mjs';
 import { createRequire } from 'node:module';
+import {readFile} from 'node:fs/promises';
 const {createAuthClient}=createRequire(import.meta.url)('../desktop/auth.cjs');
 const php=phpCommand();
 function evaluate(code) {
@@ -30,6 +31,21 @@ test('API bloquea sesión y administración anónimas sin necesitar MariaDB',()=
     const result=spawnSync(php.binary,[...php.args,'-r',`register_shutdown_function(static function(){fwrite(STDERR,(string)http_response_code());});$_SERVER['REQUEST_URI']=$argv[1];require 'api/index.php';`,path],{cwd:root,encoding:'utf8',windowsHide:true});
     assert.equal(result.stderr,'401');assert.equal(JSON.parse(result.stdout).error.code,'UNAUTHENTICATED');
   }
+});
+test('la migración de auditoría admite los UUID de consultas y documentos',async()=>{
+ const [migration,runner]=await Promise.all([
+  readFile(new URL('../database/mariadb/011_auth_audit_uuid_subject.sql',import.meta.url),'utf8'),
+  readFile(new URL('../server/auth-console.php',import.meta.url),'utf8'),
+ ]);
+ assert.match(migration,/ALTER TABLE vc_auth_audit MODIFY subject_id CHAR\(36\) NULL/i);
+ assert.match(runner,/'011_auth_audit_uuid_subject'/);
+});
+test('la migración de conflictos admite eventos sanitarios y el ejecutor la incluye',async()=>{
+ const [migration,runner]=await Promise.all([
+  readFile(new URL('../database/mariadb/012_sync_conflicts_sanitary.sql',import.meta.url),'utf8'),
+  readFile(new URL('../server/auth-console.php',import.meta.url),'utf8'),
+ ]);
+ assert.match(migration,/ENUM\('owner','patient','consultation','sanitary'\)/);assert.match(runner,/'012_sync_conflicts_sanitary'/);
 });
 test('Electron mantiene cookie y CSRF privados y rechaza rutas arbitrarias',async()=>{
   const original=globalThis.fetch,calls=[];

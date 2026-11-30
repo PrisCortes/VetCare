@@ -1,3 +1,4 @@
+const {pathToFileURL}=require('node:url');
 function verifiedHttpsUrl(value) {
   let url;
   try { url = new URL(value); } catch { throw new Error('VETCARE_APP_URL debe ser una URL HTTPS válida.'); }
@@ -8,9 +9,16 @@ function applicationRuntime(environment) {
   const source = environment.VETCARE_DEV_URL;
   if (source) {
     if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(source)) throw new Error('VETCARE_DEV_URL debe ser un origen local de desarrollo válido.');
-    return { source, mode: 'development' };
+    return { source, centralOrigin:source, mode: 'development' };
   }
-  if (environment.VETCARE_APP_URL) return { source: verifiedHttpsUrl(environment.VETCARE_APP_URL), mode: 'central' };
+  if (environment.VETCARE_APP_URL) {
+    const centralOrigin=verifiedHttpsUrl(environment.VETCARE_APP_URL);
+    if(environment.VETCARE_LOCAL_APP_PATH){
+      if(typeof environment.VETCARE_LOCAL_APP_PATH!=='string'||environment.VETCARE_LOCAL_APP_PATH==='')throw new Error('No se encontró la interfaz local de VetCare.');
+      return {source:pathToFileURL(environment.VETCARE_LOCAL_APP_PATH).href,centralOrigin,mode:'packaged-local'};
+    }
+    return { source:centralOrigin, centralOrigin, mode: 'central' };
+  }
   throw new Error('Inicia desarrollo mediante npm run dev:desktop o configura VETCARE_APP_URL para la aplicación central.');
 }
 function packagedApplicationEnvironment(environment, configuration) {
