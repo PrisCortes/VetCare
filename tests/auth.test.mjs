@@ -47,6 +47,14 @@ test('la migración de conflictos admite eventos sanitarios y el ejecutor la inc
  ]);
  assert.match(migration,/ENUM\('owner','patient','consultation','sanitary'\)/);assert.match(runner,/'012_sync_conflicts_sanitary'/);
 });
+test('los conflictos de sincronización guardan reloj estable y pueden revisarse',async()=>{
+ const [migration,runner,routes]=await Promise.all([
+  readFile(new URL('../database/mariadb/013_sync_conflict_review_and_clocks.sql',import.meta.url),'utf8'),
+  readFile(new URL('../server/auth-console.php',import.meta.url),'utf8'),
+  readFile(new URL('../server/auth-routes.php',import.meta.url),'utf8'),
+ ]);
+ assert.match(migration,/vc_sync_entity_clocks/);assert.match(migration,/reviewed_at BIGINT NULL/);assert.match(runner,/'013_sync_conflict_review_and_clocks'/);assert.match(routes,/\/api\/v1\/sync\/conflicts/);
+});
 test('Electron mantiene cookie y CSRF privados y rechaza rutas arbitrarias',async()=>{
   const original=globalThis.fetch,calls=[];
   globalThis.fetch=async(url,options)=>{

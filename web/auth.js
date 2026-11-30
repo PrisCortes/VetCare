@@ -19,6 +19,7 @@ Object.assign(actions,{patients:['GET','/patients'],createPatient:['POST','/pati
 Object.assign(actions,{consultations:['GET','/consultations'],createConsultation:['POST','/consultations'],updateConsultation:['PATCH','/consultations'],consultationDocument:['POST','/consultations/document']});
 Object.assign(actions,{sanitaryEvents:['GET','/sanitary-events'],createSanitaryEvent:['POST','/sanitary-events'],updateSanitaryEvent:['PATCH','/sanitary-events']});
 Object.assign(actions,{history:['GET','/history'],carnet:['GET','/carnet'],consultationVersions:['GET','/consultation-versions']});
+Object.assign(actions,{syncConflicts:['GET','/sync/conflicts'],reviewSyncConflict:['PATCH','/sync/conflicts']});
 export async function request(action, data, {fresh=false}={}) {
   if (!Object.hasOwn(actions,action)) throw new Error('Acción no permitida.');
   const cacheable=['owners','patients','history','carnet','consultations','sanitaryEvents','consultationVersions'].includes(action)&&!!currentUser&&!currentUser.offline;

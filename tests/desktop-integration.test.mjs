@@ -24,6 +24,7 @@ test('T38: Electron integra web local o central sin exponer secretos de backend'
   assert.match(await readFile(new URL('../desktop/offline-domain.cjs', import.meta.url), 'utf8'), /includes\('\.asar'\)\?'dist':'web'/);
   assert.match(preload, /vetcare:auth/); assert.match(preload, /vetcare:offline/); assert.match(page, /INTEGRACIÓN · T38/);
   assert.match(authClient, /carnet:\['GET','\/carnet'\]/);
+  assert.match(authClient, /syncConflicts:\['GET','\/sync\/conflicts'\]/);
   assert.deepEqual(applicationRuntime({ VETCARE_APP_URL: 'https://vetcare.example/' }), { source: 'https://vetcare.example',centralOrigin:'https://vetcare.example', mode: 'central' });
   assert.deepEqual(desktopEnvironment({ DB_HOST: 'secret', DB_PASSWORD: 'secret', OFFLINE_PRIVATE_KEY: 'key', OFFLINE_PRIVATE_KEY_BASE64: 'key-base64', VETCARE_APP_URL: 'https://vetcare.example/' }), { VETCARE_APP_URL: 'https://vetcare.example/' });
 });
@@ -36,5 +37,6 @@ test('T41: al recuperar la red y al cerrar normalmente se intenta enviar la cola
   ]);
   assert.match(main, /window\.on\('close'/); assert.match(main, /offline\.command\('sync',\{timeoutMs:4000\}\)/);
   assert.match(offlineUi, /window\.addEventListener\('online'/); assert.match(offlineUi, /synchronize\(\{automatic:true\}\)/);
+  assert.doesNotMatch(await readFile(new URL('../web/attention-controller.js', import.meta.url), 'utf8'), /offlineSanitary/);
   assert.match(auth, /AbortSignal\.timeout\(timeoutMs\)/);
 });

@@ -15,6 +15,11 @@ export function integerMeasurement(value){
  if(!/^\d{1,10}$/.test(text)||Number(text)<1||Number(text)>2147483647)throw new Error('Escribe un entero positivo, sin decimales.');
  return Number(text);
 }
+export function temperatureMeasurement(value){
+ const temperature=decimalInteger(value,2);
+ if(temperature!==null&&temperature<0)throw new Error('La temperatura no puede ser negativa.');
+ return temperature;
+}
 export function bloodPressureMeasurement(value){
  if(typeof value!=='string')throw new Error('Escribe la presión como sistólica/diastólica.');
  const match=value.trim().match(/^(\d{2,3})\s*\/\s*(\d{2,3})$/);if(!match)return value.trim()===''?null:(() => { throw new Error('Usa el formato 120/80.') })();
@@ -36,7 +41,7 @@ export function validateAttention(input,{today=todayMexico(),birthDate=null}={})
  const numeric=(key,parser)=>{try{data[key]=parser(input[key]??'');}catch(error){errors[key]=error.message;}};
  text('notes');
  if(input.kind==='consulta'){
-  text('reason',true);text('treatment');numeric('weight',value=>decimalInteger(value,3,{positive:true}));numeric('temperature',value=>decimalInteger(value,2));numeric('heartRate',integerMeasurement);numeric('respiratoryRate',integerMeasurement);numeric('bloodPressure',bloodPressureMeasurement);
+  text('reason',true);text('treatment');numeric('weight',value=>decimalInteger(value,3,{positive:true}));numeric('temperature',temperatureMeasurement);numeric('heartRate',integerMeasurement);numeric('respiratoryRate',integerMeasurement);numeric('bloodPressure',bloodPressureMeasurement);
  }else if(input.kind==='vacuna'||input.kind==='desparasitacion'){
   text('product',true);if(typeof input.product==='string'&&[...input.product].length>200)errors.product='Usa como máximo 200 caracteres.';
   if(input.kind==='vacuna'){text('application');if(typeof input.application==='string'&&[...input.application].length>200)errors.application='Usa como máximo 200 caracteres.';}
